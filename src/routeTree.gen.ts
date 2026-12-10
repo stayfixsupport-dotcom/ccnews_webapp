@@ -24,10 +24,12 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PracticeProfileRouteImport } from './routes/practice-profile'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SendRouteImport } from './routes/send'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AccountantsIdRouteImport } from './routes/accountants.$id'
 import { Route as BookIdRouteImport } from './routes/book.$id'
@@ -111,6 +113,11 @@ const PracticeProfileRoute = PracticeProfileRouteImport.update({
   path: '/practice-profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -129,6 +136,11 @@ const SendRoute = SendRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VideosRoute = VideosRouteImport.update({
@@ -183,10 +195,12 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/practice-profile': typeof PracticeProfileRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRouteWithChildren
   '/scan': typeof ScanRoute
   '/send': typeof SendRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/videos': typeof VideosRoute
   '/accountants/$id': typeof AccountantsIdRoute
   '/book/$id': typeof BookIdRoute
@@ -211,10 +225,12 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/practice-profile': typeof PracticeProfileRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRouteWithChildren
   '/scan': typeof ScanRoute
   '/send': typeof SendRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/videos': typeof VideosRoute
   '/accountants/$id': typeof AccountantsIdRoute
   '/book/$id': typeof BookIdRoute
@@ -240,10 +256,12 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/practice': typeof PracticeRoute
   '/practice-profile': typeof PracticeProfileRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRouteWithChildren
   '/scan': typeof ScanRoute
   '/send': typeof SendRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/videos': typeof VideosRoute
   '/accountants/$id': typeof AccountantsIdRoute
   '/book/$id': typeof BookIdRoute
@@ -270,10 +288,12 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/practice-profile'
+    | '/privacy'
     | '/profile'
     | '/scan'
     | '/send'
     | '/settings'
+    | '/terms'
     | '/videos'
     | '/accountants/$id'
     | '/book/$id'
@@ -298,10 +318,12 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/practice-profile'
+    | '/privacy'
     | '/profile'
     | '/scan'
     | '/send'
     | '/settings'
+    | '/terms'
     | '/videos'
     | '/accountants/$id'
     | '/book/$id'
@@ -326,10 +348,12 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/practice'
     | '/practice-profile'
+    | '/privacy'
     | '/profile'
     | '/scan'
     | '/send'
     | '/settings'
+    | '/terms'
     | '/videos'
     | '/accountants/$id'
     | '/book/$id'
@@ -355,10 +379,12 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PracticeRoute: typeof PracticeRoute
   PracticeProfileRoute: typeof PracticeProfileRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRouteWithChildren
   ScanRoute: typeof ScanRoute
   SendRoute: typeof SendRoute
   SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
   VideosRoute: typeof VideosRoute
   AccountantsIdRoute: typeof AccountantsIdRoute
   BookIdRoute: typeof BookIdRoute
@@ -474,6 +500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -500,6 +533,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/videos': {
@@ -581,10 +621,12 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PracticeRoute: PracticeRoute,
   PracticeProfileRoute: PracticeProfileRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRouteWithChildren,
   ScanRoute: ScanRoute,
   SendRoute: SendRoute,
   SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
   VideosRoute: VideosRoute,
   AccountantsIdRoute: AccountantsIdRoute,
   BookIdRoute: BookIdRoute,

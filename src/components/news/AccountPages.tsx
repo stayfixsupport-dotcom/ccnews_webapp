@@ -35,7 +35,7 @@ const USERNAME_STATUS_WORD = {
 } as const;
 
 export function SettingsPage() {
-  const { t, setStage, theme, setTheme, notify } = useNews();
+  const { me, t, setStage, theme, setTheme, notify } = useNews();
   const [muted, updateMuted] = useState(isMuted);
   const [search, setSearch] = useState("");
   const [transition, setTransition] = useState<ThemeRevealState | null>(null);
@@ -96,38 +96,58 @@ export function SettingsPage() {
         />
       </label>
 
-      {showProfile || showRole ? (
+      {(me.id ? showProfile || showRole : accountSection || matches(t("signInCta"))) ? (
         <section className="settings-section">
           <h2>{t("yourAccount")}</h2>
           <div className="settings-group">
-            {showProfile && (
-              <Button asChild variant="ghost" className="settings-row">
-                <Link to="/profile/edit">
-                  <UserRound />
-                  <span className="settings-row-copy">
-                    <strong>{t("edit")}</strong>
-                    <small>{t("settingsAccountDescription")}</small>
-                  </span>
-                  <ChevronRight />
-                </Link>
-              </Button>
-            )}
-            {showRole && (
+            {me.id ? (
+              <>
+                {showProfile && (
+                  <Button asChild variant="ghost" className="settings-row">
+                    <Link to="/profile/edit">
+                      <UserRound />
+                      <span className="settings-row-copy">
+                        <strong>{t("edit")}</strong>
+                        <small>{t("settingsAccountDescription")}</small>
+                      </span>
+                      <ChevronRight />
+                    </Link>
+                  </Button>
+                )}
+                {showRole && (
+                  <Button
+                    variant="ghost"
+                    className="settings-row"
+                    onClick={() => {
+                      sfx("close");
+                      void supabase?.auth.signOut().then(({ error }) => {
+                        if (error) notify(error.message);
+                        else setStage("feed");
+                      });
+                    }}
+                  >
+                    <LogOut />
+                    <span className="settings-row-copy">
+                      <strong>{t("role")}</strong>
+                      <small>{t("settingsRoleDescription")}</small>
+                    </span>
+                    <ChevronRight />
+                  </Button>
+                )}
+              </>
+            ) : (
               <Button
                 variant="ghost"
                 className="settings-row"
                 onClick={() => {
-                  sfx("close");
-                  void supabase?.auth.signOut().then(({ error }) => {
-                    if (error) notify(error.message);
-                    else setStage("feed");
-                  });
+                  sfx("open");
+                  setStage("signup");
                 }}
               >
-                <LogOut />
+                <UserRound />
                 <span className="settings-row-copy">
-                  <strong>{t("role")}</strong>
-                  <small>{t("settingsRoleDescription")}</small>
+                  <strong>{t("signInCta")}</strong>
+                  <small>{t("joinPromptBody")}</small>
                 </span>
                 <ChevronRight />
               </Button>
@@ -224,7 +244,7 @@ export function SettingsPage() {
                 <Info />
                 <span className="settings-row-copy">
                   <strong>{t("aboutUs")}</strong>
-                  <small>C.C.NEWS · {t("aboutMission")}</small>
+                  <small>{AppConfig.appName} · {AppConfig.publisherName}</small>
                 </span>
                 <ChevronRight />
               </Link>
@@ -234,7 +254,7 @@ export function SettingsPage() {
                 <Mail />
                 <span className="settings-row-copy">
                   <strong>{t("contactUs")}</strong>
-                  <small>{AppConfig.contactEmail}</small>
+                  <small>{AppConfig.contactEmail} · {AppConfig.contactPhone}</small>
                 </span>
                 <ChevronRight />
               </Link>
@@ -244,27 +264,28 @@ export function SettingsPage() {
                 <Users />
                 <span className="settings-row-copy">
                   <strong>{t("authorsPublishers")}</strong>
+                  <small>{AppConfig.publisherName}</small>
                 </span>
                 <ChevronRight />
               </Link>
             </Button>
             <Button asChild variant="ghost" className="settings-row">
-              <a href={`${AppConfig.websiteUrl}/privacy`} target="_blank" rel="noopener noreferrer">
+              <Link to="/privacy">
                 <Shield />
                 <span className="settings-row-copy">
                   <strong>{t("privacyPolicy")}</strong>
                 </span>
                 <ChevronRight />
-              </a>
+              </Link>
             </Button>
             <Button asChild variant="ghost" className="settings-row">
-              <a href={`${AppConfig.websiteUrl}/terms`} target="_blank" rel="noopener noreferrer">
+              <Link to="/terms">
                 <FileText />
                 <span className="settings-row-copy">
                   <strong>{t("terms")}</strong>
                 </span>
                 <ChevronRight />
-              </a>
+              </Link>
             </Button>
             <Button asChild variant="ghost" className="settings-row">
               <a href={AppConfig.websiteUrl} target="_blank" rel="noopener noreferrer">

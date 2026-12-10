@@ -37,6 +37,7 @@ import { useNews, type NewsComment, type Post as PostType } from "@/lib/news/sto
 import { Avatar, IconButton, Sheet } from "./Primitives";
 import { sfx } from "@/lib/sfx";
 import { supabase } from "@/lib/news/supabase";
+import { AppConfig } from "@/lib/app-config";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import "./video-preview.css";
 
@@ -86,7 +87,7 @@ function formatPostAge(hours: number, locale: "fr" | "ar" | "en", justNow: strin
   return new Intl.RelativeTimeFormat(locale, { numeric: "always" }).format(-value, unit);
 }
 
-function formatFullDate(isoString: string, locale: "fr" | "ar" | "en"): string {
+export function formatFullDate(isoString: string, locale: "fr" | "ar" | "en"): string {
   try {
     const date = new Date(isoString);
     if (isNaN(date.getTime())) return "";
@@ -101,6 +102,87 @@ function formatFullDate(isoString: string, locale: "fr" | "ar" | "en"): string {
   } catch {
     return "";
   }
+}
+
+export function PostSourceCredit({
+  sourceName,
+  sourceUrl,
+  fallbackAuthor,
+  underline = false,
+}: {
+  sourceName?: string | undefined;
+  sourceUrl?: string | undefined;
+  fallbackAuthor?: string | undefined;
+  underline?: boolean | undefined;
+}) {
+  const label = sourceName?.trim() || fallbackAuthor?.trim() || AppConfig.publisherName;
+  if (sourceUrl) {
+    return (
+      <a
+        href={sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={underline ? { color: "var(--primary)", textDecoration: "underline" } : undefined}
+      >
+        {label}
+      </a>
+    );
+  }
+  return (
+    <span>
+      {label} · {AppConfig.appName}
+    </span>
+  );
+}
+
+export function PostDetailSourceCard({
+  authorName,
+  publishedAt,
+  sourceName,
+  sourceUrl,
+  locale,
+  publishedOnLabel,
+  publishedByLabel,
+  margin = "0 0.5rem 0.75rem",
+}: {
+  authorName: string;
+  publishedAt?: string | undefined;
+  sourceName?: string | undefined;
+  sourceUrl?: string | undefined;
+  locale: "fr" | "ar" | "en";
+  publishedOnLabel: string;
+  publishedByLabel: string;
+  margin?: string | undefined;
+}) {
+  return (
+    <div
+      className="post-detail-source"
+      style={{
+        padding: "0.75rem 1rem",
+        margin,
+        borderRadius: "12px",
+        border: "1px solid var(--news-line, #e5e7eb)",
+        background: "var(--card, #fafafa)",
+        fontSize: "0.8rem",
+      }}
+    >
+      <div style={{ fontWeight: 600, color: "var(--foreground)" }}>{authorName}</div>
+      {publishedAt && (
+        <div style={{ color: "var(--muted-foreground)", fontSize: "0.75rem", marginTop: 2 }}>
+          {publishedOnLabel}: {formatFullDate(publishedAt, locale)}
+        </div>
+      )}
+      <div style={{ color: "var(--muted-foreground)", fontSize: "0.75rem", marginTop: 2 }}>
+        {publishedByLabel}:{" "}
+        <PostSourceCredit
+          sourceName={sourceName}
+          sourceUrl={sourceUrl}
+          fallbackAuthor={authorName}
+          underline
+        />
+      </div>
+    </div>
+  );
 }
 
 function ReactionControl({
@@ -593,6 +675,7 @@ export function Post({ post, onTagSelect }: { post: PostType; onTagSelect?: (tag
   const viewerVideoRef = useRef<HTMLVideoElement>(null);
   const viewerFeedbackTimer = useRef<number | null>(null);
   const person = post.person === me.id ? me : people.find((p) => p.id === post.person) || me;
+  const authorName = person.name?.trim() || post.sourceName?.trim() || AppConfig.publisherName;
   const images = post.images?.length ? post.images : post.image ? [post.image] : [];
   const requestAccount = () => {
     if (me.id) return true;
@@ -991,10 +1074,10 @@ export function Post({ post, onTagSelect }: { post: PostType; onTagSelect?: (tag
   return (
     <article ref={postRef} className="news-post">
       <div className="post-header">
-        <Link to="/people/$id" params={{ id: person.id }} className="flex items-center gap-3">
-          <Avatar index={person.avatar} src={person.photo ?? null} name={person.name} />
+        <Link to="/people/$id" params={{ id: person.id || post.person }} className="flex items-center gap-3">
+          <Avatar index={person.avatar} src={person.photo ?? null} name={authorName} />
           <span>
-            <strong>{person.name}</strong>
+            <strong>{authorName}</strong>
             <small>
               {post.shared ? "↗ " : ""}
               {formatPostAge(post.created, locale, t("justNow"))}
@@ -1013,18 +1096,14 @@ export function Post({ post, onTagSelect }: { post: PostType; onTagSelect?: (tag
                 {t("updatedAt")}: {formatFullDate(post.updatedAt, locale)}
               </span>
             ) : null}
-            {(post.sourceName || post.sourceUrl) ? (
-              <span className="post-source-line">
-                {t("publishedBy")}:{" "}
-                {post.sourceUrl ? (
-                  <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    {post.sourceName || post.sourceUrl}
-                  </a>
-                ) : (
-                  <span>{post.sourceName}</span>
-                )}
-              </span>
-            ) : null}
+            <span className="post-source-line">
+              {t("publishedBy")}:{" "}
+              <PostSourceCredit
+                sourceName={post.sourceName}
+                sourceUrl={post.sourceUrl}
+                fallbackAuthor={authorName}
+              />
+            </span>
           </span>
         </Link>
         <IconButton
@@ -1132,18 +1211,15 @@ export function Post({ post, onTagSelect }: { post: PostType; onTagSelect?: (tag
           )}
         </div>
       )}
-            {(post.sourceName || post.sourceUrl) ? (
-        <div className="post-source-footer" style={{ padding: "0.25rem 1rem 0.5rem", fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
-          <span>{t("publishedBy")}: </span>
-          {post.sourceUrl ? (
-            <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary)", textDecoration: "underline" }}>
-              {post.sourceName || post.sourceUrl}
-            </a>
-          ) : (
-            <span>{post.sourceName}</span>
-          )}
-        </div>
-      ) : null}
+      <div className="post-source-footer" style={{ padding: "0.25rem 1rem 0.5rem", fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
+        <span>{t("publishedBy")}: </span>
+        <PostSourceCredit
+          sourceName={post.sourceName}
+          sourceUrl={post.sourceUrl}
+          fallbackAuthor={authorName}
+          underline
+        />
+      </div>
       <div className="post-actions">
         <ReactionControl
           buttonClassName={liked ? "is-liked" : ""}
@@ -1266,40 +1342,15 @@ export function Post({ post, onTagSelect }: { post: PostType; onTagSelect?: (tag
             setCommentsDrag(0);
           }}
                 >
-          {(post.sourceName || post.sourceUrl || post.publishedAt) && (
-            <div
-              className="post-detail-source"
-              style={{
-                padding: "0.75rem 1rem",
-                margin: "0 0.5rem 0.75rem",
-                borderRadius: "12px",
-                border: "1px solid var(--news-line, #e5e7eb)",
-                background: "var(--card, #fafafa)",
-                fontSize: "0.8rem",
-              }}
-            >
-              <div style={{ fontWeight: 600, color: "var(--foreground)" }}>
-                {person.name}
-              </div>
-              {post.publishedAt && (
-                <div style={{ color: "var(--muted-foreground)", fontSize: "0.75rem", marginTop: 2 }}>
-                  {t("publishedOn")}: {formatFullDate(post.publishedAt, locale)}
-                </div>
-              )}
-              {(post.sourceName || post.sourceUrl) && (
-                <div style={{ color: "var(--muted-foreground)", fontSize: "0.75rem", marginTop: 2 }}>
-                  {t("publishedBy")}:{" "}
-                  {post.sourceUrl ? (
-                    <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary)", textDecoration: "underline" }}>
-                      {post.sourceName || post.sourceUrl}
-                    </a>
-                  ) : (
-                    <span>{post.sourceName}</span>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          <PostDetailSourceCard
+            authorName={authorName}
+            publishedAt={post.publishedAt}
+            sourceName={post.sourceName}
+            sourceUrl={post.sourceUrl}
+            locale={locale}
+            publishedOnLabel={t("publishedOn")}
+            publishedByLabel={t("publishedBy")}
+          />
           {post.comments.map((comment, index) => renderComment(comment, index))}
           {!post.comments.length && (
             <p className="text-muted-foreground py-8 text-center">{t("empty")}</p>

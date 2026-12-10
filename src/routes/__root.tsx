@@ -137,6 +137,7 @@ function RootComponent() {
   const navigate = useNavigate();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const isIntroRoute = ["/intro", "/language", "/onboarding", "/location"].includes(path);
+  const isPublicComplianceRoute = ["/about", "/contact", "/authors", "/privacy", "/terms"].includes(path);
   useEffect(() => {
     const root = document.documentElement;
     const viewport = window.visualViewport;
@@ -195,7 +196,7 @@ function RootComponent() {
     };
   }, []);
   useEffect(() => {
-    if (isIntroRoute) {
+    if (isIntroRoute || isPublicComplianceRoute) {
       return;
     }
     let completed = false;
@@ -207,7 +208,7 @@ function RootComponent() {
     if (!completed) {
       void navigate({ to: "/intro", replace: true });
     }
-  }, [isIntroRoute, navigate, path]);
+  }, [isIntroRoute, isPublicComplianceRoute, navigate, path]);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -53,7 +53,7 @@ export function ContactPage() {
               {t("contactUs")}
             </h1>
             <p style={{ margin: 0, fontSize: "0.82rem", opacity: 0.6 }}>
-              {AppConfig.appName}
+              {AppConfig.appName} · {AppConfig.publisherName}
             </p>
           </div>
         </div>
@@ -63,6 +63,13 @@ export function ContactPage() {
       <section className="settings-section">
         <h2>{t("contactTitle")}</h2>
         <div className="settings-group">
+          <div className="settings-row">
+            <Globe2 size={18} className="text-primary" aria-hidden="true" />
+            <span className="settings-row-copy">
+              <strong>{t("publisherLabel")}</strong>
+              <small>{AppConfig.publisherName}</small>
+            </span>
+          </div>
           {/* Email */}
           <div className="settings-row">
             <Mail size={18} className="text-primary" aria-hidden="true" />

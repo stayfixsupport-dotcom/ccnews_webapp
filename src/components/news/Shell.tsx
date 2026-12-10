@@ -343,9 +343,9 @@ export function NewsShell({ children }: { children: ReactNode }) {
     setCameraOpen(false);
     void navigate({ to: "/", replace: true });
   };
-  const focused = path === "/chat" || path === "/settings" || path === "/profile/edit" || path === "/about" || path === "/contact" || path === "/authors";
+  const focused = ["/chat", "/settings", "/profile/edit", "/about", "/contact", "/authors", "/privacy", "/terms"].includes(path);
   const guestPrivatePage =
-    !me.id && ["/chat", "/profile", "/profile/edit", "/settings"].includes(path);
+    !me.id && ["/chat", "/profile", "/profile/edit"].includes(path);
   const unreadCount = newsNotifications.filter((item) => !item.read).length;
   const notificationCopy = {
     reaction: "notificationReaction",
@@ -372,10 +372,14 @@ export function NewsShell({ children }: { children: ReactNode }) {
             ? t("contactUs")
             : path === "/authors"
               ? t("authorsPublishers")
-              : path.startsWith("/people/")
-                ? people.find((person) => person.id === path.slice("/people/".length))?.name.trim() ||
-                  t("publicProfile")
-                : t(navigation.find((n) => n.to === path)?.word || "feed");
+              : path === "/privacy"
+                ? t("privacyPolicy")
+                : path === "/terms"
+                  ? t("terms")
+                  : path.startsWith("/people/")
+                    ? people.find((person) => person.id === path.slice("/people/".length))?.name.trim() ||
+                      t("publicProfile")
+                    : t(navigation.find((n) => n.to === path)?.word || "feed");
   return (
     <div
       ref={appRef}
@@ -520,6 +524,13 @@ export function NewsShell({ children }: { children: ReactNode }) {
             {t("publish")}
           </Button>
           <div className="sidebar-bottom">
+            <div className="sidebar-compliance-links">
+              <Link to="/about">{t("aboutUs")}</Link>
+              <Link to="/authors">{t("authorsPublishers")}</Link>
+              <Link to="/contact">{t("contactUs")}</Link>
+              <Link to="/privacy">{t("privacyPolicy")}</Link>
+              <Link to="/terms">{t("terms")}</Link>
+            </div>
             <Button asChild variant="ghost" className="nav-item">
               <Link to="/settings">
                 <Settings />
@@ -529,8 +540,8 @@ export function NewsShell({ children }: { children: ReactNode }) {
             <Link to="/profile" className="sidebar-user">
               <Avatar index={me.avatar} src={me.photo ?? null} />
               <span>
-                <strong>{me.name}</strong>
-                <small>@{me.handle}</small>
+                <strong>{me.name || t("civilian")}</strong>
+                <small>{me.handle ? `@${me.handle}` : t("signInCta")}</small>
               </span>
             </Link>
           </div>

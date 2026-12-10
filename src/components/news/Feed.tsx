@@ -8,6 +8,7 @@ import { Post } from "./Post";
 import { SurveyCard } from "./SurveyCard";
 import { LocalDayWidget } from "./LocalDayWidget";
 import { usePullToRefresh } from "./use-pull-to-refresh";
+import { AppConfig } from "@/lib/app-config";
 import "./feed-banner.css";
 
 function PostLoadingSkeleton({ kind }: { kind: "text" | "image" | "video" }) {
@@ -281,6 +282,24 @@ export function Feed() {
               <p className="py-12 text-center text-muted-foreground">{t("empty")}</p>
             )}
           </div>
+          <footer className="feed-publisher-footer" dir={locale === "ar" ? "rtl" : "ltr"}>
+            <div className="feed-publisher-footer__head">
+              <strong>{AppConfig.appName}</strong>
+              <span>· {AppConfig.publisherName}</span>
+            </div>
+            <nav className="feed-publisher-footer__links" aria-label={t("editorialFooterTitle")}>
+              <Link to="/about">{t("aboutUs")}</Link>
+              <Link to="/authors">{t("authorsPublishers")}</Link>
+              <Link to="/contact">{t("contactUs")}</Link>
+              <Link to="/privacy">{t("privacyPolicy")}</Link>
+              <Link to="/terms">{t("terms")}</Link>
+            </nav>
+            <div className="feed-publisher-footer__contact">
+              <a href={`mailto:${AppConfig.contactEmail}`}>{AppConfig.contactEmail}</a>
+              <span>·</span>
+              <a href={`tel:${AppConfig.contactPhone.replace(/\s/g, "")}`}>{AppConfig.contactPhone}</a>
+            </div>
+          </footer>
         </div>
         <aside className="feed-right">
           <div className="right-heading">
@@ -351,10 +370,19 @@ export function Feed() {
               </Link>
             </Button>
           </div>
-          <p className="preview-caption">
-            C.C.NEWS · {t("demo")}
-            <br />© 2026
-          </p>
+          <div className="preview-caption">
+            <strong>{AppConfig.appName}</strong> · {AppConfig.publisherName} · © 2026
+            <div className="preview-caption__links">
+              <Link to="/about">{t("aboutUs")}</Link> ·{" "}
+              <Link to="/authors">{t("authorsPublishers")}</Link> ·{" "}
+              <Link to="/contact">{t("contactUs")}</Link> ·{" "}
+              <Link to="/privacy">{t("privacyPolicy")}</Link> ·{" "}
+              <Link to="/terms">{t("terms")}</Link>
+            </div>
+            <div className="preview-caption__contact">
+              <a href={`mailto:${AppConfig.contactEmail}`}>{AppConfig.contactEmail}</a>
+            </div>
+          </div>
         </aside>
       </div>
     </>

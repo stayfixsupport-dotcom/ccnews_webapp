@@ -20,6 +20,7 @@ import { useNews } from "@/lib/news/store";
 import { Avatar, Sheet, EmojiPicker } from "./Primitives";
 import { sfx } from "@/lib/sfx";
 import { supabase } from "@/lib/news/supabase";
+import { AppConfig } from "@/lib/app-config";
 const LocationPicker = lazy(() => import("@/components/accountant/LocationPicker"));
 
 function serializeInline(node: Node): string {
@@ -180,6 +181,8 @@ export function Composer() {
           saved: false,
           ...(isDraft && expiry ? { expires: Date.now() + expiry } : {}),
           created: 0,
+          publishedAt: new Date().toISOString(),
+          sourceName: me.name?.trim() || AppConfig.publisherName,
         },
         ...current.filter((post) => post.id !== postId),
       ]);

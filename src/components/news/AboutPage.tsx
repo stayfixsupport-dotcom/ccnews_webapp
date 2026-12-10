@@ -1,4 +1,5 @@
-import { Info, Globe2, Mail, MapPin, Building2 } from "lucide-react";
+import { Info, Globe2, Mail, Phone, MapPin, Building2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useNews } from "@/lib/news/store";
 import { Reveal } from "./Primitives";
 import { AppConfig } from "@/lib/app-config";
@@ -38,7 +39,7 @@ export function AboutPage() {
               {t("aboutUs")}
             </h1>
             <p style={{ margin: 0, fontSize: "0.82rem", opacity: 0.6 }}>
-              {AppConfig.appName}
+              {AppConfig.appName} · {AppConfig.publisherName}
             </p>
           </div>
         </div>
@@ -48,15 +49,17 @@ export function AboutPage() {
       <section className="settings-section">
         <h2>{t("aboutOwner")}</h2>
         <div className="settings-group">
-          <div className="settings-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: "0.5rem" }}>
+          <div className="settings-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: "0.5rem", height: "auto" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Building2 size={16} className="text-primary" aria-hidden="true" />
               <strong>{AppConfig.publisherName}</strong>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <MapPin size={16} className="text-primary" aria-hidden="true" />
-              <span style={{ fontSize: "0.85rem", opacity: 0.7 }}>{AppConfig.companyAddress}</span>
-            </div>
+            {AppConfig.companyAddress && (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <MapPin size={16} className="text-primary" aria-hidden="true" />
+                <span style={{ fontSize: "0.85rem", opacity: 0.7 }}>{AppConfig.companyAddress}</span>
+              </div>
+            )}
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Globe2 size={16} className="text-primary" aria-hidden="true" />
               <a
@@ -77,7 +80,7 @@ export function AboutPage() {
       <section className="settings-section">
         <h2>{t("aboutMission")}</h2>
         <div className="settings-group">
-          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
+          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start", height: "auto" }}>
             <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.9rem" }}>
               {t("aboutContent")}
             </p>
@@ -87,9 +90,9 @@ export function AboutPage() {
 
       {/* Content Sourcing */}
       <section className="settings-section">
-        <h2>{t("aboutSourcing")}</h2>
+        <h2>{t("aboutSourcingHeading")}</h2>
         <div className="settings-group">
-          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
+          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start", height: "auto" }}>
             <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.9rem" }}>
               {t("aboutSourcing")}
             </p>
@@ -99,9 +102,9 @@ export function AboutPage() {
 
       {/* Corrections Policy */}
       <section className="settings-section">
-        <h2>{t("aboutCorrections")}</h2>
+        <h2>{t("aboutCorrectionsHeading")}</h2>
         <div className="settings-group">
-          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
+          <div className="settings-row" style={{ flexDirection: "column", alignItems: "flex-start", height: "auto" }}>
             <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.9rem" }}>
               {t("aboutCorrections")}{" "}
               <a
@@ -115,14 +118,35 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Contact link */}
+      {/* Direct Contact & Transparency Links */}
       <section className="settings-section">
+        <h2>{t("contactTitle")}</h2>
         <div className="settings-group">
           <div className="settings-row" style={{ gap: "0.5rem" }}>
             <Mail size={16} className="text-primary" aria-hidden="true" />
             <a href={`mailto:${AppConfig.contactEmail}`} className="text-primary" style={{ fontSize: "0.9rem" }}>
               {AppConfig.contactEmail}
             </a>
+          </div>
+          <div className="settings-row" style={{ gap: "0.5rem" }}>
+            <Phone size={16} className="text-primary" aria-hidden="true" />
+            <a href={`tel:${AppConfig.contactPhone.replace(/\s/g, "")}`} className="text-primary" style={{ fontSize: "0.9rem" }}>
+              {AppConfig.contactPhone}
+            </a>
+          </div>
+          <div className="settings-row" style={{ gap: "0.75rem", flexWrap: "wrap", height: "auto" }}>
+            <Link to="/authors" className="text-primary" style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+              {t("authorsPublishers")}
+            </Link>
+            <Link to="/contact" className="text-primary" style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+              {t("contactUs")}
+            </Link>
+            <Link to="/privacy" className="text-primary" style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+              {t("privacyPolicy")}
+            </Link>
+            <Link to="/terms" className="text-primary" style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+              {t("terms")}
+            </Link>
           </div>
         </div>
       </section>

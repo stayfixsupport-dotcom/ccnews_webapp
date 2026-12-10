@@ -17,7 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, IconButton, Sheet } from "@/components/news/Primitives";
 import { useNews, type Post as PostType } from "@/lib/news/store";
-import { pauseNewsVideo, playNewsVideo } from "./Post";
+import { formatFullDate, pauseNewsVideo, playNewsVideo, PostDetailSourceCard, PostSourceCredit } from "./Post";
+import { AppConfig } from "@/lib/app-config";
 import { sfx } from "@/lib/sfx";
 import { usePullToRefresh } from "./use-pull-to-refresh";
 import "./video-preview.css";
@@ -33,7 +34,7 @@ function VideoLoadingSkeleton() {
 }
 
 function VideoSlide({ post }: { post: PostType }) {
-  const { t, me, people, setPosts, notify, setAuthPromptOpen } = useNews();
+  const { t, locale, me, people, setPosts, notify, setAuthPromptOpen } = useNews();
   const slideRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const feedbackTimer = useRef<number | null>(null);
@@ -46,6 +47,7 @@ function VideoSlide({ post }: { post: PostType }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [commentDraft, setCommentDraft] = useState("");
   const person = post.person === me.id ? me : people.find((item) => item.id === post.person) || me;
+  const authorName = person.name?.trim() || post.sourceName?.trim() || AppConfig.publisherName;
   const requestAccount = () => {
     if (me.id) return true;
     setAuthPromptOpen(true);
@@ -236,10 +238,19 @@ function VideoSlide({ post }: { post: PostType }) {
         </button>
       </div>
       <div className="photo-viewer-caption video-viewer-caption">
-        <Avatar index={person.avatar} size="sm" src={person.photo ?? null} name={person.name} />
+        <Avatar index={person.avatar} size="sm" src={person.photo ?? null} name={authorName} />
         <span>
-          <strong>{person.name}</strong>
+          <strong>{authorName}</strong>
           <small>{post.text.split("\n")[0]}</small>
+          <small style={{ display: "block", opacity: 0.8, fontSize: "11px" }}>
+            {post.publishedAt ? `${formatFullDate(post.publishedAt, locale)} · ` : ""}
+            {t("publishedBy")}:{" "}
+            <PostSourceCredit
+              sourceName={post.sourceName}
+              sourceUrl={post.sourceUrl}
+              fallbackAuthor={authorName}
+            />
+          </small>
         </span>
       </div>
       <Sheet
@@ -262,6 +273,16 @@ function VideoSlide({ post }: { post: PostType }) {
         }
       >
         <div className="comments-list">
+          <PostDetailSourceCard
+            authorName={authorName}
+            publishedAt={post.publishedAt}
+            sourceName={post.sourceName}
+            sourceUrl={post.sourceUrl}
+            locale={locale}
+            publishedOnLabel={t("publishedOn")}
+            publishedByLabel={t("publishedBy")}
+            margin="0 0 0.75rem"
+          />
           {post.comments.map((comment, index) => (
             <div className="comment-bubble" key={comment.id ?? `${comment.name}-${index}`}>
               <strong>{comment.name}</strong>
